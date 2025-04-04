@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}FinanceGuru - AI-Powered Finance Assistant{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center vh-75">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold">Your AI Finance Assistant</h1>
+                <p class="lead">
+                    Get personalized financial advice, manage your expenses, and plan your investments with our AI-powered finance assistant.
+                </p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-4">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4 me-md-2">Get Started</a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">Login</a>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="p-5 text-center">
+                    <div class="finance-illustration">
+                        <i class="fas fa-rupee-sign fa-6x mb-3"></i>
+                        <div class="chat-bubble">
+                            <p>How can I help with your finances today?</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose FinanceGuru?</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>AI-Powered Advice</h3>
+                    <p>Get personalized financial guidance using cutting-edge AI technology tailored to the Indian market.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Financial Insights</h3>
+                    <p>Track your expenses, visualize spending patterns, and receive actionable suggestions to improve your finances.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure & Private</h3>
+                    <p>Your financial data is encrypted and secure. We prioritize your privacy and data protection.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">How It Works</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-number">1</div>
+                        <div class="timeline-content">
+                            <h4>Create Your Account</h4>
+                            <p>Sign up and set up your financial profile with basic information.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">2</div>
+                        <div class="timeline-content">
+                            <h4>Track Your Finances</h4>
+                            <p>Record your income, expenses, and financial goals.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">3</div>
+                        <div class="timeline-content">
+                            <h4>Get AI Insights</h4>
+                            <p>Ask questions and receive personalized financial advice from our AI assistant.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">4</div>
+                        <div class="timeline-content">
+                            <h4>Improve Your Financial Health</h4>
+                            <p>Implement recommendations and track your progress towards financial goals.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Transform Your Financial Future?</h2>
+        <p class="lead mb-4">Join thousands of users who are improving their financial well-being with FinanceGuru</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5">Get Started Now</a>
+    </div>
+</section>
+{% endblock %}
