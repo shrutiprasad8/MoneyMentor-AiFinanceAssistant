@@ -19,7 +19,7 @@ def get_user_profile(user_id):
         FinancialProfile: User's financial profile
     """
     try:
-        profile = FinancialProfile.query.filter_by(user_id=user_id).first()
+        profile = db.session.query(FinancialProfile).filter(FinancialProfile.user_id == user_id).first()
         if not profile:
             profile = FinancialProfile(user_id=user_id)
             db.session.add(profile)
@@ -101,7 +101,7 @@ def get_user_expenses(user_id, months=1):
     """
     try:
         start_date = datetime.utcnow() - relativedelta(months=months)
-        expenses = Expense.query.filter_by(user_id=user_id)\
+        expenses = db.session.query(Expense).filter(Expense.user_id == user_id)\
             .filter(Expense.date >= start_date)\
             .order_by(Expense.date.desc())\
             .all()
@@ -163,7 +163,8 @@ def get_monthly_expense_trend(user_id, months=6):
                                 calendar.monthrange(month_date.year, month_date.month)[1])
             
             # Query expenses for this month
-            monthly_expenses = Expense.query.filter_by(user_id=user_id)\
+            monthly_expenses = db.session.query(Expense)\
+                .filter(Expense.user_id == user_id)\
                 .filter(Expense.date >= month_start, Expense.date <= month_end)\
                 .all()
             
@@ -218,7 +219,7 @@ def get_recent_chats(user_id, limit=5):
         list: Recent chat interactions
     """
     try:
-        chats = FinancialChat.query.filter_by(user_id=user_id)\
+        chats = db.session.query(FinancialChat).filter(FinancialChat.user_id == user_id)\
             .order_by(FinancialChat.created_at.desc())\
             .limit(limit)\
             .all()
