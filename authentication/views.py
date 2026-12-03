@@ -3,7 +3,6 @@ from django.views import View
 from django.contrib.auth.models import User
 import json
 from django.http import JsonResponse
-from validate_email import validate_email
 from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.utils.encoding import force_bytes, force_str, DjangoUnicodeDecodeError

@@ -12,9 +12,9 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 
 from pathlib import Path
 from django.contrib import messages
+import importlib.util
 import os
-import matplotlib
-matplotlib.use('Agg')
+import shutil
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -46,7 +46,8 @@ SECRET_KEY = 'django-insecure-#e(g$@-wfcc07s^4avvl4ls)fx1uo-3p=gp9ol5w5g(!0k*0r4
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app', 'http://127.0.0.1:8000', 'http://localhost:8000']
 
 
 # Application definition
@@ -73,6 +74,11 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    *(
+        ['whitenoise.middleware.WhiteNoiseMiddleware']
+        if importlib.util.find_spec('whitenoise') is not None
+        else []
+    ),
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -106,19 +112,20 @@ WSGI_APPLICATION = 'MoneyMentor.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
+_DB_PATH = BASE_DIR / 'mydatabase'
+if os.environ.get('VERCEL'):
+    _TMP_DB_PATH = Path('/tmp/mydatabase')
+    if not _TMP_DB_PATH.exists() and _DB_PATH.exists():
+        try:
+            shutil.copy2(_DB_PATH, _TMP_DB_PATH)
+        except Exception:
+            pass
+    _DB_PATH = _TMP_DB_PATH
+
 DATABASES = {
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.mysql',
-    #     'NAME': 'major',
-    #     'USER': 'root',
-    #     'PASSWORD': 'student12345',
-    #     'HOST': 'localhost',
-    #     'PORT': '3306',
-    # }
-       'default': {
+    'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': 'mydatabase', # This is where you put the name of the db file. 
-                 # If one doesn't exist, it will be created at migration time.
+        'NAME': str(_DB_PATH),
     }
 }
 
@@ -159,6 +166,8 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+WHITENOISE_USE_FINDERS = True
 
 
 # Default primary key field type

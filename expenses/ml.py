@@ -1,17 +1,14 @@
+import csv
+import math
 import os
 import re
-import pandas as pd
+from collections import Counter
 from django.conf import settings
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics.pairwise import cosine_similarity
 
 try:
-    import nltk
     from nltk.corpus import stopwords
     from nltk.tokenize import word_tokenize
 except Exception:
-    nltk = None
     stopwords = None
     word_tokenize = None
 
@@ -72,7 +69,7 @@ KEYWORD_CATEGORIES = {
 }
 
 _STOP_WORDS = None
-_MODEL_STATE = None
+_INDEX_STATE = None
 
 
 def _get_stopwords():
@@ -108,29 +105,38 @@ def _dataset_path():
     return os.path.join(settings.BASE_DIR, 'dataset.csv')
 
 
-def _load_or_train_model(force_reload=False):
-    global _MODEL_STATE
-    if _MODEL_STATE is not None and not force_reload:
-        return _MODEL_STATE
+def _load_dataset_index(force_reload=False):
+    global _INDEX_STATE
+    if _INDEX_STATE is not None and not force_reload:
+        return _INDEX_STATE
 
+    rows = []
+    df_counts = Counter()
     path = _dataset_path()
-    data = pd.read_csv(path)
-    data['description'] = data['description'].fillna('').astype(str)
-    data['category'] = data['category'].fillna('other').astype(str)
-    data['clean_description'] = data['description'].apply(preprocess_text)
+    if os.path.exists(path):
+        with open(path, 'r', encoding='utf-8', newline='') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                desc = (row.get('description') or '').strip()
+                cat = (row.get('category') or 'other').strip().lower()
+                clean = preprocess_text(desc)
+                tokens = clean.split()
+                rows.append((tokens, cat))
+                for tok in set(tokens):
+                    df_counts[tok] += 1
 
-    vectorizer = TfidfVectorizer()
-    X = vectorizer.fit_transform(data['clean_description'])
-    clf = RandomForestClassifier(random_state=42)
-    clf.fit(X, data['category'])
+    total_docs = max(1, len(rows))
+    idf = {tok: math.log((1 + total_docs) / (1 + df)) + 1.0 for tok, df in df_counts.items()}
 
-    _MODEL_STATE = {
-        'data': data,
-        'vectorizer': vectorizer,
-        'X': X,
-        'model': clf,
-    }
-    return _MODEL_STATE
+    doc_vectors = []
+    for tokens, cat in rows:
+        tf = Counter(tokens)
+        vec = {tok: count * idf.get(tok, 1.0) for tok, count in tf.items()}
+        norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
+        doc_vectors.append((vec, norm, cat))
+
+    _INDEX_STATE = {'idf': idf, 'docs': doc_vectors}
+    return _INDEX_STATE
 
 
 def predict_expense_category(description):
@@ -144,18 +150,25 @@ def predict_expense_category(description):
                 return category
 
     try:
-        state = _load_or_train_model()
+        state = _load_dataset_index()
         cleaned = preprocess_text(description)
         if not cleaned:
             return 'other'
-        vec = state['vectorizer'].transform([cleaned])
-        similarities = cosine_similarity(vec, state['X'])
-        best_idx = similarities.argmax()
-        if similarities[0, best_idx] > 0.15:
-            predicted = state['model'].predict(state['X'][best_idx])
-            return str(predicted[0])
-        predicted = state['model'].predict(vec)
-        return str(predicted[0])
+        tokens = cleaned.split()
+        tf = Counter(tokens)
+        q_vec = {tok: count * state['idf'].get(tok, 1.0) for tok, count in tf.items()}
+        q_norm = math.sqrt(sum(v * v for v in q_vec.values())) or 1.0
+
+        best_sim = 0.0
+        best_cat = 'other'
+        for d_vec, d_norm, cat in state['docs']:
+            dot = sum(q_vec[t] * d_vec[t] for t in q_vec if t in d_vec)
+            sim = dot / (q_norm * d_norm)
+            if sim > best_sim:
+                best_sim = sim
+                best_cat = cat
+
+        return best_cat if best_sim > 0.1 else 'other'
     except Exception:
         return 'other'
 
@@ -164,13 +177,18 @@ def update_expense_dataset(description, category):
     if not description or not category:
         return False
     path = _dataset_path()
-    data = pd.read_csv(path)
-    new_row = {
-        'description': str(description).strip(),
-        'category': str(category).strip().lower(),
-        'clean_description': preprocess_text(description),
-    }
-    data = pd.concat([data, pd.DataFrame([new_row])], ignore_index=True)
-    data.to_csv(path, index=False)
-    _load_or_train_model(force_reload=True)
-    return True
+    try:
+        file_exists = os.path.exists(path)
+        with open(path, 'a', encoding='utf-8', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=['description', 'category', 'clean_description'])
+            if not file_exists:
+                writer.writeheader()
+            writer.writerow({
+                'description': str(description).strip(),
+                'category': str(category).strip().lower(),
+                'clean_description': preprocess_text(description),
+            })
+        _load_dataset_index(force_reload=True)
+        return True
+    except Exception:
+        return False
