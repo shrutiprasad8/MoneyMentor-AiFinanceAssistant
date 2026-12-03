@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %} | Add Expense{% endblock %}
+{% block header_title %}Add Expense{% endblock %}
+{% block header_subtitle %}Log an expense with automatic ML category prediction{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;">
+    <div style="margin-bottom:14px;">
+        <a href="{% url 'expenses' %}" class="mm-btn mm-btn-ghost" style="padding:7px 14px;font-size:12.5px;">&larr; Back to Expenses</a>
+    </div>
+
+    <div class="mm-card">
+        {% include 'partials/_messages.html' %}
+        <form action="{% url 'add-expenses' %}" method="post" id="expense-form">
+            {% csrf_token %}
+            <div class="mm-grid-2" style="margin-bottom:16px;">
+                <div>
+                    <label class="mm-label">Amount ({{ currency_symbol }})</label>
+                    <input type="number" step="0.01" class="mm-input" name="amount" value="{{ values.amount }}" placeholder="e.g. 250" required />
+                </div>
+                <div>
+                    <label class="mm-label">Date of Expense</label>
+                    <input type="date" class="mm-input" name="expense_date" value="{{ values.expense_date|default:today_str }}" />
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label class="mm-label">Description</label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <input type="text" class="mm-input" name="description" id="description-input" value="{{ values.description }}" placeholder="e.g. Lunch at cafe, Uber ride..." required />
+                    <div id="loading-indicator" style="display: none;">
+                        <img src="{% static 'img/loader.gif' %}" alt="Predicting..." width="24">
+                    </div>
+                </div>
+                <div id="predicted-category" style="margin-top:6px;font-size:12px;color:#4f7261;font-weight:600;"></div>
+            </div>
+
+            <input type="hidden" name="initial_predicted_category" id="initial-predicted-category" value="{{ predicted_category }}">
+
+            <div style="margin-bottom:22px;">
+                <label class="mm-label">Category (Auto-predicted, editable)</label>
+                <input type="text" class="mm-input" name="category" id="category-input" value="{{ values.category }}" placeholder="Auto-filled from description..." />
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <button type="submit" id="btn" class="mm-btn mm-btn-sage">Save Expense</button>
+                <a href="{% url 'expenses' %}" class="mm-btn mm-btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock content %}
+
+{% block js %}
+let predictTimer = null;
+function predictCategory() {
+    const description = document.getElementById('description-input').value.trim();
+    if (!description) return;
+    document.getElementById('loading-indicator').style.display = 'inline';
+
+    const formData = new FormData();
+    formData.append('description', description);
+    fetch('{% url "predict-category" %}', {
+        method: 'POST',
+        body: formData,
+        headers: { 'X-CSRFToken': getCookie('csrftoken') },
+    })
+    .then(r => r.json())
+    .then(data => {
+        document.getElementById('loading-indicator').style.display = 'none';
+        const categoryInput = document.getElementById('category-input');
+        const initInput = document.getElementById('initial-predicted-category');
+        const predictedDiv = document.getElementById('predicted-category');
+        if (data.predicted_category) {
+            categoryInput.value = data.predicted_category;
+            initInput.value = data.predicted_category;
+            predictedDiv.textContent = `Auto-suggested category: ${data.predicted_category}`;
+        }
+    })
+    .catch(() => {
+        document.getElementById('loading-indicator').style.display = 'none';
+    });
+}
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+document.getElementById('description-input').addEventListener('input', () => {
+    clearTimeout(predictTimer);
+    predictTimer = setTimeout(predictCategory, 350);
+});
+{% endblock js %}

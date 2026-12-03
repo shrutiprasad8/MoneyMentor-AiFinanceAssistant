@@ -1,0 +1,342 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>MoneyMentor{% block title %}{% endblock %}</title>
+
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
+    <link href="{% static 'css/moneymentor.css' %}" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+    {% block link %}{% endblock link %}
+    {% block css %}{% endblock css %}
+</head>
+
+<body>
+    <script>
+        window.MM_CURRENCY_SYMBOL = "{{ currency_symbol|escapejs }}";
+    </script>
+
+    {% if request.user.is_authenticated %}
+    <div class="mm-shell">
+        <!-- Left Rail -->
+        <aside class="mm-rail-col">
+            <a href="{% url 'dashboard' %}" class="mm-brand-mark" title="MoneyMentor">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <g stroke="#3e5b4c" stroke-width="2.6" stroke-linecap="round">
+                        <line x1="20" y1="4" x2="20" y2="11" />
+                        <line x1="20" y1="29" x2="20" y2="36" />
+                        <line x1="4" y1="20" x2="11" y2="20" />
+                        <line x1="29" y1="20" x2="36" y2="20" />
+                        <line x1="8.7" y1="8.7" x2="13.6" y2="13.6" />
+                        <line x1="26.4" y1="26.4" x2="31.3" y2="31.3" />
+                        <line x1="31.3" y1="8.7" x2="26.4" y2="13.6" />
+                        <line x1="13.6" y1="26.4" x2="8.7" y2="31.3" />
+                        <line x1="13.9" y1="5.2" x2="16.5" y2="11.7" />
+                        <line x1="23.5" y1="28.3" x2="26.1" y2="34.8" />
+                        <line x1="5.2" y1="26.1" x2="11.7" y2="23.5" />
+                        <line x1="28.3" y1="16.5" x2="34.8" y2="13.9" />
+                    </g>
+                </svg>
+            </a>
+
+            <button type="button" class="mm-mobile-toggle" id="mmMobileToggle" aria-label="Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+            </button>
+
+            <nav class="mm-sidebar-pill" id="mmSidebarPill">
+                <div class="mm-nav-group">
+                    {% with url_name=request.resolver_match.url_name %}
+                    <a href="{% url 'dashboard' %}" class="mm-nav-item {% if url_name == 'dashboard' %}active{% endif %}" data-tooltip="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="3" width="7" height="7" rx="2" />
+                            <rect x="14" y="3" width="7" height="7" rx="2" />
+                            <rect x="3" y="14" width="7" height="7" rx="2" />
+                            <rect x="14" y="14" width="7" height="7" rx="2" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'expenses' %}" class="mm-nav-item {% if url_name == 'expenses' or url_name == 'add-expenses' or url_name == 'expense-edit' %}active{% endif %}" data-tooltip="Expenses">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="2" y="5" width="20" height="14" rx="3" />
+                            <line x1="2" y1="10" x2="22" y2="10" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'income' %}" class="mm-nav-item {% if url_name == 'income' or url_name == 'add-income' or url_name == 'income-edit' %}active{% endif %}" data-tooltip="Income">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'forecast' %}" class="mm-nav-item {% if url_name == 'forecast' %}active{% endif %}" data-tooltip="Forecast">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                            <polyline points="16 7 22 7 22 13" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'stats' %}" class="mm-nav-item {% if url_name == 'stats' %}active{% endif %}" data-tooltip="Expense Summary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M18 20V10M12 20V4M6 20v-6" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'income-summary' %}" class="mm-nav-item {% if url_name == 'income-summary' %}active{% endif %}" data-tooltip="Income Summary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                            <path d="M22 12A10 10 0 0 0 12 2v10z" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'report' %}" class="mm-nav-item {% if url_name == 'report' or url_name == 'generate-report' %}active{% endif %}" data-tooltip="Reports">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'list_goals' %}" class="mm-nav-item {% if url_name == 'list_goals' or url_name == 'add_goal' %}active{% endif %}" data-tooltip="Goals">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="9" />
+                            <circle cx="12" cy="12" r="5" />
+                            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'ai_assistant' %}" class="mm-nav-item {% if url_name == 'ai_assistant' %}active{% endif %}" data-tooltip="AI Assistant">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M12 3l1.9 4.7L18.5 9.5l-4.6 1.8L12 16l-1.9-4.7L5.5 9.5l4.6-1.8L12 3z" />
+                            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+                        </svg>
+                    </a>
+                    {% endwith %}
+                </div>
+
+                <div class="mm-nav-group">
+                    <div class="mm-nav-divider"></div>
+                    {% with url_name=request.resolver_match.url_name %}
+                    <a href="{% url 'preferences' %}" class="mm-nav-item {% if url_name == 'preferences' %}active{% endif %}" data-tooltip="Settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'logout' %}" class="mm-nav-item" data-tooltip="Logout">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'account' %}" class="mm-avatar-sm" title="Account ({{ request.user.username|capfirst }})">
+                        {{ request.user.username|slice:":1"|upper }}
+                    </a>
+                    {% endwith %}
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="mm-main">
+            <header class="mm-topbar">
+                <div class="mm-greeting">
+                    <div style="font-size:11.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#4f7261;margin-bottom:2px;">MoneyMentor</div>
+                    <h1>{% block header_title %}Hello, {{ request.user.username|capfirst }}!{% endblock %}</h1>
+                    <p>{% block header_subtitle %}Explore information and activity about your finances{% endblock %}</p>
+                </div>
+
+                <div class="mm-top-actions">
+                    <form class="mm-search-pill" id="mmGlobalSearchForm" onsubmit="return handleGlobalSearch(event);">
+                        <input type="text" id="mmGlobalSearchInput" placeholder="Search or ask AI..." autocomplete="off" />
+                        <button type="submit" class="mm-search-btn" aria-label="Search">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                        </button>
+                    </form>
+
+                    <button type="button" class="mm-icon-circle" id="mmOpenAiDrawer" title="Quick AI Assistant (Voice & Chat)">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        <span class="mm-dot-badge sage"></span>
+                    </button>
+
+                    <div style="position:relative;">
+                        <button type="button" class="mm-icon-circle" id="mmNotifBtn" title="Budget & Goal Alerts">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                            </svg>
+                            {% if nav_limit_exceeded %}
+                            <span class="mm-dot-badge"></span>
+                            {% endif %}
+                        </button>
+                        <div class="mm-popover" id="mmNotifPopover">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                                <strong style="font-size:14px;">Smart Alerts</strong>
+                                <a href="{% url 'preferences' %}" style="font-size:12px;font-weight:600;">Settings</a>
+                            </div>
+                            <div class="mm-subcard" style="margin-bottom:10px;padding:10px 12px;">
+                                <div style="font-size:12px;color:#848885;">Today's Spend vs Limit</div>
+                                <div style="font-weight:700;font-size:15px;margin-top:2px;">
+                                    {{ currency_symbol }}{{ nav_today_spent }} / {{ currency_symbol }}{{ nav_daily_limit }}
+                                </div>
+                                {% if nav_limit_exceeded %}
+                                <span class="mm-pill-neg" style="margin-top:6px;">Daily limit exceeded</span>
+                                {% else %}
+                                <span class="mm-pill-pos" style="margin-top:6px;">Within daily limit</span>
+                                {% endif %}
+                            </div>
+                            <div class="mm-subcard" style="padding:10px 12px;">
+                                <div style="font-size:12px;color:#848885;">Active Savings Goals</div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+                                    <strong style="font-size:15px;">{{ nav_active_goals }} goal(s)</strong>
+                                    <a href="{% url 'list_goals' %}" class="mm-pill-sage">View</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div>
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Global Quick AI Assistant Slide-over Drawer (Voice + Typing) -->
+    <div class="mm-ai-drawer-backdrop" id="mmDrawerBackdrop"></div>
+    <aside class="mm-ai-drawer" id="mmAiDrawer">
+        <div style="padding:18px 20px;border-bottom:1px solid #ecebe5;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div class="mm-soft-circle-sage">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3l1.9 4.7L18.5 9.5l-4.6 1.8L12 16l-1.9-4.7L5.5 9.5l4.6-1.8L12 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-weight:700;font-size:15px;">MoneyMentor AI</div>
+                    <div style="font-size:11.5px;color:#848885;">Type or use mic to log & get advice</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <a href="{% url 'ai_assistant' %}" class="mm-pill-sage">Full View</a>
+                <button type="button" id="mmCloseAiDrawer" style="border:none;background:#f5f4ef;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:700;">&times;</button>
+            </div>
+        </div>
+
+        <div class="mm-chat-messages" id="mmDrawerChatBox">
+            <div class="mm-msg assistant">Hi {{ request.user.username|capfirst }}! Tell me or tap the mic to log an expense, income, or goal — or ask for personalized suggestions.</div>
+        </div>
+
+        <div style="padding:10px 14px;border-top:1px solid #ecebe5;background:#ffffff;">
+            <div id="mmDrawerStatus" style="font-size:11.5px;min-height:16px;margin-bottom:6px;color:#4f7261;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <button type="button" class="mm-pill-neutral mm-drawer-chip" style="border:none;cursor:pointer;" data-prompt="Spent 250 on lunch today">+ Lunch 250</button>
+                <button type="button" class="mm-pill-neutral mm-drawer-chip" style="border:none;cursor:pointer;" data-prompt="Give me suggestions to save more">Suggestions</button>
+                <button type="button" class="mm-pill-neutral mm-drawer-chip" style="border:none;cursor:pointer;" data-prompt="What is my spending summary?">Summary</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="mm-mic-btn" id="mmDrawerMicBtn" title="Speak with Microphone">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" y1="19" x2="12" y2="23" />
+                        <line x1="8" y1="23" x2="16" y2="23" />
+                    </svg>
+                </button>
+                <input type="text" class="mm-input" id="mmDrawerInput" placeholder="e.g. Spent 300 on groceries today..." style="border-radius:999px;" />
+                <button type="button" class="mm-btn mm-btn-sage" id="mmDrawerSendBtn" style="border-radius:999px;padding:10px 16px;">Send</button>
+            </div>
+        </div>
+    </aside>
+    {% else %}
+    <div style="max-width:1100px;margin:0 auto;padding:24px;">
+        {% block guest_content %}{% endblock %}
+        {% block content_unauth %}{% endblock %}
+    </div>
+    {% endif %}
+
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/popper.js' %}"></script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/assistant.js' %}"></script>
+
+    <script>
+        (function () {
+            const mobileBtn = document.getElementById('mmMobileToggle');
+            const sidebarPill = document.getElementById('mmSidebarPill');
+            if (mobileBtn && sidebarPill) {
+                mobileBtn.addEventListener('click', () => sidebarPill.classList.toggle('mobile-open'));
+            }
+
+            const notifBtn = document.getElementById('mmNotifBtn');
+            const notifPop = document.getElementById('mmNotifPopover');
+            if (notifBtn && notifPop) {
+                notifBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    notifPop.classList.toggle('open');
+                });
+                document.addEventListener('click', () => notifPop.classList.remove('open'));
+                notifPop.addEventListener('click', (e) => e.stopPropagation());
+            }
+
+            const drawer = document.getElementById('mmAiDrawer');
+            const backdrop = document.getElementById('mmDrawerBackdrop');
+            const openBtn = document.getElementById('mmOpenAiDrawer');
+            const closeBtn = document.getElementById('mmCloseAiDrawer');
+            function toggleDrawer(open) {
+                if (!drawer || !backdrop) return;
+                drawer.classList.toggle('open', open);
+                backdrop.classList.toggle('open', open);
+            }
+            if (openBtn) openBtn.addEventListener('click', () => toggleDrawer(true));
+            if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
+            if (backdrop) backdrop.addEventListener('click', () => toggleDrawer(false));
+
+            if (document.getElementById('mmDrawerChatBox')) {
+                window.initMoneyMentorAssistant({
+                    chatBoxSelector: '#mmDrawerChatBox',
+                    inputSelector: '#mmDrawerInput',
+                    sendBtnSelector: '#mmDrawerSendBtn',
+                    micBtnSelector: '#mmDrawerMicBtn',
+                    statusSelector: '#mmDrawerStatus',
+                    chipSelector: '.mm-drawer-chip'
+                });
+            }
+        })();
+
+        function handleGlobalSearch(e) {
+            e.preventDefault();
+            const q = (document.getElementById('mmGlobalSearchInput')?.value || '').trim();
+            if (!q) return false;
+            const localSearch = document.getElementById('searchField');
+            if (localSearch) {
+                localSearch.value = q;
+                localSearch.dispatchEvent(new Event('keyup'));
+                localSearch.focus();
+                return false;
+            }
+            const drawerInput = document.getElementById('mmDrawerInput');
+            const drawerSend = document.getElementById('mmDrawerSendBtn');
+            const openBtn = document.getElementById('mmOpenAiDrawer');
+            if (openBtn && drawerInput && drawerSend) {
+                openBtn.click();
+                drawerInput.value = q;
+                drawerSend.click();
+            }
+            return false;
+        }
+    </script>
+
+    <script>
+        {% block js %}{% endblock js %}
+    </script>
+</body>
+
+</html>

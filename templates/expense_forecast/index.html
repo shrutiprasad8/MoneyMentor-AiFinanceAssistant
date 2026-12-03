@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} | Forecast Expenses{% endblock %}
+{% block header_title %}Expense Forecast{% endblock %}
+{% block header_subtitle %}30-day ARIMA time-series projection based on your spending history{% endblock %}
+
+{% block content %}
+{% include 'partials/_messages.html' %}
+
+{% if not insufficient_data and forecast_data %}
+<div class="mm-grid-4" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom:18px;">
+    <div class="mm-card-sage">
+        <div class="mm-card-label">30-Day Predicted Spend</div>
+        <div class="mm-kpi-value">{{ currency_symbol }}{{ total_forecasted_expenses|floatformat:2 }}</div>
+    </div>
+    <div class="mm-card">
+        <div class="mm-card-label">Projected Daily Average</div>
+        <div class="mm-kpi-value">{{ currency_symbol }}{{ daily_avg_forecast|floatformat:2 }}</div>
+    </div>
+    <div class="mm-card">
+        <div class="mm-card-label">Categories Modeled</div>
+        <div class="mm-kpi-value">{{ category_forecasts|length }}</div>
+    </div>
+</div>
+
+<div class="mm-grid-mid" style="grid-template-columns: 1.65fr 1fr; margin-bottom:18px;">
+    <div class="mm-card">
+        <h2 style="font-size:18px;font-weight:700;margin:0 0 14px 0;">Historical vs 30-Day Forecast</h2>
+        <div style="height:280px;position:relative;">
+            <canvas id="mmForecastChart"></canvas>
+        </div>
+    </div>
+
+    <div class="mm-card">
+        <h2 style="font-size:18px;font-weight:700;margin:0 0 14px 0;">Projected by Category</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;max-height:280px;overflow-y:auto;">
+            {% for category, amount in category_forecasts.items %}
+            <div class="mm-subcard" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;">
+                <span class="mm-pill-sage">{{ category|title }}</span>
+                <strong>{{ currency_symbol }}{{ amount|floatformat:2 }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="mm-card">
+    <h2 style="font-size:18px;font-weight:700;margin:0 0 12px 0;">Daily 30-Day Breakdown</h2>
+    <div class="mm-table-wrap" style="max-height:360px;overflow-y:auto;">
+        <table class="mm-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Forecasted Spend</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in forecast_data %}
+                <tr>
+                    <td>{{ row.Date }}</td>
+                    <td><strong>{{ currency_symbol }}{{ row.Forecasted_Expenses|floatformat:2 }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="mm-card" style="text-align:center;padding:42px 20px;">
+    <h2 style="font-size:19px;font-weight:700;margin-bottom:8px;">Need More Spending History</h2>
+    <p style="font-size:13.5px;color:#848885;max-width:460px;margin:0 auto 18px;">
+        Add at least 5 expenses so our ARIMA forecasting model can analyze your daily patterns and project the next 30 days.
+    </p>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'ai_assistant' %}" class="mm-btn mm-btn-sage">Log Quickly via AI</a>
+        <a href="{% url 'add-expenses' %}" class="mm-btn mm-btn-ghost">+ Add Expense</a>
+    </div>
+</div>
+{% endif %}
+{% endblock content %}
+
+{% block js %}
+{% if not insufficient_data and forecast_data %}
+(function () {
+    const histLabels = {{ hist_labels_json|safe }};
+    const histVals = {{ hist_values_json|safe }};
+    const fLabels = {{ forecast_labels_json|safe }};
+    const fVals = {{ forecast_values_json|safe }};
+
+    const allLabels = histLabels.concat(fLabels);
+    const histPadded = histVals.concat(new Array(fVals.length).fill(null));
+    const fPadded = new Array(Math.max(0, histVals.length - 1)).fill(null)
+        .concat(histVals.length ? [histVals[histVals.length - 1]] : [])
+        .concat(fVals);
+
+    const ctx = document.getElementById('mmForecastChart');
+    if (ctx) {
+        new Chart(ctx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: allLabels,
+                datasets: [
+                    {
+                        label: 'Historical Daily Spend',
+                        data: histPadded,
+                        borderColor: '#141517',
+                        backgroundColor: 'rgba(20, 21, 23, 0.06)',
+                        borderWidth: 2,
+                        pointRadius: 2,
+                        lineTension: 0.35
+                    },
+                    {
+                        label: 'Forecasted Spend',
+                        data: fPadded,
+                        borderColor: '#4f7261',
+                        backgroundColor: 'rgba(79, 114, 97, 0.14)',
+                        borderDash: [5, 4],
+                        borderWidth: 2.3,
+                        pointRadius: 2,
+                        lineTension: 0.35
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    xAxes: [{ gridLines: { display: false }, ticks: { maxTicksLimit: 10, fontColor: '#848885' } }],
+                    yAxes: [{ gridLines: { color: '#f1f0ea', drawBorder: false }, ticks: { fontColor: '#848885', maxTicksLimit: 5 } }]
+                }
+            }
+        });
+    }
+})();
+{% endif %}
+{% endblock js %}

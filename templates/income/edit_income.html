@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %} | Edit Income{% endblock %}
+{% block header_title %}Edit Income{% endblock %}
+{% block header_subtitle %}Update or delete this income record{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <a href="{% url 'income' %}" class="mm-btn mm-btn-ghost" style="padding:7px 14px;font-size:12.5px;">&larr; Back to Income</a>
+        <a href="{% url 'income-delete' income.id %}" class="mm-btn mm-btn-danger-soft" style="padding:7px 14px;font-size:12.5px;">Delete Income</a>
+    </div>
+
+    <div class="mm-card">
+        {% include 'partials/_messages.html' %}
+        <form action="{% url 'income-edit' income.id %}" method="post">
+            {% csrf_token %}
+            <div class="mm-grid-2" style="margin-bottom:16px;">
+                <div>
+                    <label class="mm-label">Amount ({{ currency_symbol }})</label>
+                    <input type="number" step="0.01" class="mm-input" name="amount" value="{{ values.amount }}" required />
+                </div>
+                <div>
+                    <label class="mm-label">Date of Income</label>
+                    <input type="date" value="{{ values.date|date:'Y-m-d' }}" class="mm-input" name="income_date" required />
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label class="mm-label">Description</label>
+                <input type="text" class="mm-input" name="description" value="{{ values.description }}" required />
+            </div>
+
+            <div style="margin-bottom:22px;">
+                <label class="mm-label">Source</label>
+                <select class="mm-select" name="source">
+                    <option selected value="{{ values.source }}">{{ values.source }}</option>
+                    {% for source in sources %}
+                    {% if source.name != values.source %}
+                    <option value="{{ source.name }}">{{ source.name }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="mm-btn mm-btn-sage">Save Changes</button>
+                <a href="{% url 'income' %}" class="mm-btn mm-btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} | Expenses{% endblock %}
+{% block header_title %}Expenses{% endblock %}
+{% block header_subtitle %}Track, search, sort, and manage all your daily expenses{% endblock %}
+
+{% block content %}
+{% include 'partials/_messages.html' %}
+
+<div class="mm-grid-2" style="grid-template-columns: 1fr auto; align-items: center; margin-bottom: 18px;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div class="mm-subcard" style="padding:10px 16px;display:inline-flex;align-items:center;gap:10px;">
+            <span style="font-size:12px;color:#848885;">Total Expenses</span>
+            <strong style="font-size:16px;">{{ currency_symbol }}{{ total_amount|floatformat:2 }}</strong>
+        </div>
+        <div class="mm-subcard" style="padding:10px 16px;display:inline-flex;align-items:center;gap:10px;">
+            <span style="font-size:12px;color:#848885;">Records</span>
+            <strong style="font-size:16px;">{{ expenses.count }}</strong>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'ai_assistant' %}" class="mm-btn mm-btn-ghost">Add via AI / Voice</a>
+        <a href="{% url 'add-expenses' %}" class="mm-btn mm-btn-sage">+ Add Expense</a>
+    </div>
+</div>
+
+<div class="mm-card">
+    {% if expenses.count %}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="?sort=date_desc" class="mm-pill-neutral {% if sort_order == 'date_desc' or not sort_order %}mm-pill-sage{% endif %}">Newest</a>
+            <a href="?sort=date_asc" class="mm-pill-neutral {% if sort_order == 'date_asc' %}mm-pill-sage{% endif %}">Oldest</a>
+            <a href="?sort=amount_desc" class="mm-pill-neutral {% if sort_order == 'amount_desc' %}mm-pill-sage{% endif %}">Highest Amount</a>
+            <a href="?sort=amount_asc" class="mm-pill-neutral {% if sort_order == 'amount_asc' %}mm-pill-sage{% endif %}">Lowest Amount</a>
+        </div>
+
+        <div style="width:260px;max-width:100%;">
+            <input type="text" class="mm-input" id="searchField" placeholder="Filter expenses..." style="border-radius:999px;padding:8px 16px;" />
+        </div>
+    </div>
+
+    <div class="app-table mm-table-wrap">
+        <table class="mm-table">
+            <thead>
+                <tr>
+                    <th>Amount ({{ currency_symbol }})</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th style="text-align:right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in page_obj %}
+                <tr>
+                    <td><strong>{{ currency_symbol }}{{ expense.amount|floatformat:2 }}</strong></td>
+                    <td><span class="mm-pill-sage">{{ expense.category|title }}</span></td>
+                    <td>{{ expense.description }}</td>
+                    <td style="color:#6d726f;">{{ expense.date }}</td>
+                    <td style="text-align:right;">
+                        <a href="{% url 'expense-edit' expense.id %}" class="mm-btn mm-btn-ghost" style="padding:6px 12px;font-size:12px;">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="no-results" style="display: none;color:#848885;padding:18px 0;">No matching expenses found.</p>
+
+    <div class="table-output mm-table-wrap" style="display:none;">
+        <table class="mm-table">
+            <thead>
+                <tr>
+                    <th>Amount ({{ currency_symbol }})</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th style="text-align:right;">Action</th>
+                </tr>
+            </thead>
+            <tbody class="table-body"></tbody>
+        </table>
+    </div>
+
+    <div class="pagination-container mm-pagination">
+        <div style="font-size:13px;color:#848885;">
+            Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </div>
+        <ul class="mm-page-links">
+            {% if page_obj.has_previous %}
+            <li><a href="?page=1{% if sort_order %}&sort={{ sort_order }}{% endif %}">&laquo; 1</a></li>
+            <li><a href="?page={{ page_obj.previous_page_number }}{% if sort_order %}&sort={{ sort_order }}{% endif %}">Previous</a></li>
+            {% endif %}
+            <li class="active"><a href="#">{{ page_obj.number }}</a></li>
+            {% if page_obj.has_next %}
+            <li><a href="?page={{ page_obj.next_page_number }}{% if sort_order %}&sort={{ sort_order }}{% endif %}">Next</a></li>
+            <li><a href="?page={{ page_obj.paginator.num_pages }}{% if sort_order %}&sort={{ sort_order }}{% endif %}">{{ total }} &raquo;</a></li>
+            {% endif %}
+        </ul>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:38px 16px;">
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;">No expenses recorded yet</h3>
+        <p style="font-size:13.5px;color:#848885;margin-bottom:18px;">Add one manually or ask the AI Assistant via text or microphone.</p>
+        <a href="{% url 'add-expenses' %}" class="mm-btn mm-btn-sage">+ Add First Expense</a>
+    </div>
+    {% endif %}
+</div>
+
+<script src="{% static 'js/searchExpenses.js' %}"></script>
+{% endblock content %}

@@ -1,0 +1,9 @@
+{% if messages %}
+<div class="mm-messages">
+    {% for message in messages %}
+    <div class="mm-alert alert-{{ message.tags|default:'info' }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

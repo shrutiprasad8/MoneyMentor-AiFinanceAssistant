@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} | Expense Summary{% endblock %}
+{% block header_title %}Expense Summary{% endblock %}
+{% block header_subtitle %}Category-wise breakdown of your spending over the last 6 months{% endblock %}
+
+{% block content %}
+<div class="mm-grid-mid" style="grid-template-columns: 1.3fr 1fr; align-items: start;">
+    <div class="mm-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div>
+                <h2 style="font-size:18px;font-weight:700;margin:0;">Category Distribution</h2>
+                <div style="font-size:12.5px;color:#848885;">Last 6 months • {{ expense_count }} transactions</div>
+            </div>
+            <span class="mm-pill-sage">{{ currency_symbol }}{{ total_6m|floatformat:2 }}</span>
+        </div>
+        <div style="height:340px;position:relative;">
+            <canvas id="myChart"></canvas>
+        </div>
+    </div>
+
+    <div class="mm-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="font-size:18px;font-weight:700;margin:0;">Breakdown</h2>
+            <a href="{% url 'dashboard' %}" class="mm-pill-neutral">Dashboard</a>
+        </div>
+
+        {% if category_breakdown %}
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            {% for cat in category_breakdown %}
+            <div class="mm-subcard" style="padding:12px 14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <strong style="font-size:13.5px;">{{ cat.name|title }}</strong>
+                    <span style="font-size:13.5px;font-weight:700;">{{ currency_symbol }}{{ cat.amount|floatformat:2 }} <span class="mm-pill-sage">{{ cat.percentage }}%</span></span>
+                </div>
+                <div style="height:6px;background:#ecebe5;border-radius:999px;overflow:hidden;">
+                    <div style="height:100%;width:{{ cat.percentage }}%;background:linear-gradient(90deg,#698777,#3d5b4c);border-radius:999px;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="font-size:13px;color:#848885;">No expenses recorded in the last 6 months yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script src="{% static 'js/stats.js' %}"></script>
+{% endblock content %}

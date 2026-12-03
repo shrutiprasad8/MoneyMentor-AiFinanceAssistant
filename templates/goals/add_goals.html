@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %} | Add Goal{% endblock %}
+{% block header_title %}Create Savings Goal{% endblock %}
+{% block header_subtitle %}Set a target amount and deadline to track your daily savings pace{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;">
+    <div style="margin-bottom:14px;">
+        <a href="{% url 'list_goals' %}" class="mm-btn mm-btn-ghost" style="padding:7px 14px;font-size:12.5px;">&larr; Back to Goals</a>
+    </div>
+
+    <div class="mm-card">
+        {% include "partials/_messages.html" %}
+        <form method="post">
+            {% csrf_token %}
+            <div style="margin-bottom:16px;">
+                <label class="mm-label" for="{{ form.name.id_for_label }}">Goal Name</label>
+                <input type="text" class="mm-input" name="name" id="{{ form.name.id_for_label }}" placeholder="e.g. Emergency Fund, New Laptop" required />
+            </div>
+
+            <div class="mm-grid-2" style="margin-bottom:16px;">
+                <div>
+                    <label class="mm-label" for="start_date">Start Date</label>
+                    <input type="date" class="mm-input" id="start_date" name="start_date" required />
+                </div>
+                <div>
+                    <label class="mm-label" for="end_date">Target End Date</label>
+                    <input type="date" class="mm-input" id="end_date" name="end_date" required />
+                </div>
+            </div>
+
+            <div style="margin-bottom:22px;">
+                <label class="mm-label" for="{{ form.amount_to_save.id_for_label }}">Amount to Save ({{ currency_symbol }})</label>
+                <input type="number" step="0.01" class="mm-input" name="amount_to_save" id="{{ form.amount_to_save.id_for_label }}" placeholder="e.g. 25000" required />
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="mm-btn mm-btn-sage">Create Goal</button>
+                <a href="{% url 'list_goals' %}" class="mm-btn mm-btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
