@@ -15,6 +15,7 @@ from django.contrib import messages
 import importlib.util
 import os
 import shutil
+from urllib.parse import urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -88,7 +89,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-if os.environ.get('VERCEL') and not (os.environ.get('DATABASE_URL') or os.environ.get('POSTGRES_URL')):
+if os.environ.get('VERCEL') and not _POSTGRES_URL:
     SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
 ROOT_URLCONF = 'MoneyMentor.urls'
@@ -116,22 +117,43 @@ WSGI_APPLICATION = 'MoneyMentor.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
-_DB_PATH = BASE_DIR / 'mydatabase'
-if os.environ.get('VERCEL'):
-    _TMP_DB_PATH = Path('/tmp/mydatabase')
-    if not _TMP_DB_PATH.exists() and _DB_PATH.exists():
-        try:
-            shutil.copy2(_DB_PATH, _TMP_DB_PATH)
-        except Exception:
-            pass
-    _DB_PATH = _TMP_DB_PATH
+_POSTGRES_URL = (
+    os.environ.get('DATABASE_URL')
+    or os.environ.get('POSTGRES_URL')
+    or os.environ.get('POSTGRES_PRISMA_URL')
+)
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': str(_DB_PATH),
+if _POSTGRES_URL:
+    _parsed_db = urlparse(_POSTGRES_URL)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': _parsed_db.path.lstrip('/'),
+            'USER': _parsed_db.username or '',
+            'PASSWORD': _parsed_db.password or '',
+            'HOST': _parsed_db.hostname or 'localhost',
+            'PORT': str(_parsed_db.port or 5432),
+            'CONN_MAX_AGE': 600,
+            'OPTIONS': {'sslmode': 'require'} if os.environ.get('VERCEL') else {},
+        }
     }
-}
+else:
+    _DB_PATH = BASE_DIR / 'mydatabase'
+    if os.environ.get('VERCEL'):
+        _TMP_DB_PATH = Path('/tmp/mydatabase')
+        if not _TMP_DB_PATH.exists() and _DB_PATH.exists():
+            try:
+                shutil.copy2(_DB_PATH, _TMP_DB_PATH)
+            except Exception:
+                pass
+        _DB_PATH = _TMP_DB_PATH
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': str(_DB_PATH),
+        }
+    }
 
 
 # Password validation

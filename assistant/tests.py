@@ -118,3 +118,21 @@ class MoneyMentorIntegrationTests(TestCase):
         self.assertRedirects(reg_res, reverse('dashboard'))
         dash_res = self.client.get(reverse('dashboard'))
         self.assertEqual(dash_res.status_code, 200)
+
+    def test_vercel_ephemeral_snapshot_restore(self):
+        import datetime
+        from MoneyMentor.vercel_sync import _restore_user_data, _serialize_user_data
+
+        Expense.objects.create(
+            owner=self.user,
+            amount=320.0,
+            date=datetime.date.today(),
+            category='food',
+            description='Dinner sync test',
+        )
+        token = _serialize_user_data(self.user)
+        Expense.objects.filter(owner=self.user).delete()
+        self.assertEqual(Expense.objects.filter(owner=self.user).count(), 0)
+
+        _restore_user_data(self.user, token)
+        self.assertEqual(Expense.objects.filter(owner=self.user, description='Dinner sync test').count(), 1)
