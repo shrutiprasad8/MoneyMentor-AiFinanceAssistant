@@ -89,9 +89,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-if os.environ.get('VERCEL') and not _POSTGRES_URL:
-    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
-
 ROOT_URLCONF = 'MoneyMentor.urls'
 
 TEMPLATES = [
@@ -122,6 +119,9 @@ _POSTGRES_URL = (
     or os.environ.get('POSTGRES_URL')
     or os.environ.get('POSTGRES_PRISMA_URL')
 )
+
+if os.environ.get('VERCEL') and not _POSTGRES_URL:
+    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
 if _POSTGRES_URL:
     _parsed_db = urlparse(_POSTGRES_URL)
