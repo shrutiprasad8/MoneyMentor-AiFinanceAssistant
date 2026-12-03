@@ -136,3 +136,15 @@ class MoneyMentorIntegrationTests(TestCase):
 
         _restore_user_data(self.user, token)
         self.assertEqual(Expense.objects.filter(owner=self.user, description='Dinner sync test').count(), 1)
+
+    def test_preferences_currency_post_and_missing_key(self):
+        self.client.login(username='tester', password='password123')
+        res1 = self.client.post(reverse('preferences'), {'currency': 'USD - United States Dollar'})
+        self.assertRedirects(res1, reverse('preferences'))
+
+        res2 = self.client.post(reverse('preferences'), {})
+        self.assertRedirects(res2, reverse('preferences'))
+
+        get_res = self.client.get(reverse('preferences'))
+        self.assertEqual(get_res.status_code, 200)
+        self.assertContains(get_res, 'USD - United States Dollar')
