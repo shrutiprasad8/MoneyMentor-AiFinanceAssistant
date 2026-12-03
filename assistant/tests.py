@@ -102,3 +102,19 @@ class MoneyMentorIntegrationTests(TestCase):
 
         res_email = self.client.post(reverse('login'), {'username': 'tester@example.com', 'password': 'password123'})
         self.assertEqual(res_email.status_code, 302)
+
+    def test_registration_auto_login_and_username_chars(self):
+        val_res = self.client.post(
+            reverse('validate-username'),
+            data=json.dumps({'username': 'shruti_8'}),
+            content_type='application/json',
+        )
+        self.assertEqual(val_res.status_code, 200)
+
+        reg_res = self.client.post(
+            reverse('register'),
+            {'username': 'shruti_8', 'email': 'shruti8@example.com', 'password': 'password123'},
+        )
+        self.assertRedirects(reg_res, reverse('dashboard'))
+        dash_res = self.client.get(reverse('dashboard'))
+        self.assertEqual(dash_res.status_code, 200)

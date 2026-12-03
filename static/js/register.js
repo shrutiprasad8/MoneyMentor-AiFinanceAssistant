@@ -40,7 +40,12 @@ if (emailField && emailFeedBackArea && submitBtn) {
           } else {
             submitBtn.removeAttribute("disabled");
           }
+        })
+        .catch(() => {
+          submitBtn.removeAttribute("disabled");
         });
+    } else {
+      submitBtn.removeAttribute("disabled");
     }
   });
 }
@@ -69,9 +74,14 @@ if (usernameField && feedBackArea && usernameSuccessOutput && submitBtn) {
           } else {
             submitBtn.removeAttribute("disabled");
           }
+        })
+        .catch(() => {
+          usernameSuccessOutput.style.display = "none";
+          submitBtn.removeAttribute("disabled");
         });
     } else {
       usernameSuccessOutput.style.display = "none";
+      submitBtn.removeAttribute("disabled");
     }
   });
 }
