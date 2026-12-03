@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %} | Settings{% endblock %}
+{% block header_title %}General Settings{% endblock %}
+{% block header_subtitle %}Configure your preferred currency and daily spending safety limit{% endblock %}
+
+{% block content %}
+{% include 'partials/_messages.html' %}
+
+<div class="mm-grid-2" style="align-items:start;">
+    <div class="mm-card">
+        <h2 style="font-size:18px;font-weight:700;margin:0 0 6px 0;">Preferred Currency</h2>
+        <p style="font-size:12.5px;color:#848885;margin:0 0 16px 0;">Choose the currency displayed across your dashboard, reports, and AI assistant.</p>
+        <form action="{% url 'preferences' %}" method="post">
+            {% csrf_token %}
+            <div style="margin-bottom:16px;">
+                <label class="mm-label" for="inputGroupSelect04">Currency</label>
+                <select name="currency" class="mm-select" id="inputGroupSelect04">
+                    {% if user_preferences.currency %}
+                    <option selected value="{{ user_preferences.currency }}">{{ user_preferences.currency }}</option>
+                    {% endif %}
+                    {% for currency in currencies %}
+                    <option value="{{ currency.name }} - {{ currency.value }}">{{ currency.name }} - {{ currency.value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="mm-btn mm-btn-sage" type="submit">Save Currency</button>
+        </form>
+    </div>
+
+    <div class="mm-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h2 style="font-size:18px;font-weight:700;margin:0;">Daily Expense Limit</h2>
+            <span class="mm-pill-sage">Current: {{ currency_symbol }}{{ daily_expense_limit }}</span>
+        </div>
+        <p style="font-size:12.5px;color:#848885;margin:0 0 16px 0;">Receive alerts whenever your daily spending crosses this threshold.</p>
+        <form action="{% url 'set-daily-expense-limit' %}" method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom:16px;">
+                <label class="mm-label" for="dailyLimitInput">New Daily Limit ({{ currency_symbol }})</label>
+                <input type="number" class="mm-input" id="dailyLimitInput" placeholder="e.g. 5000" value="{{ daily_expense_limit }}" name="daily_expense_limit" required>
+            </div>
+            <button type="submit" class="mm-btn mm-btn-sage">Update Limit</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

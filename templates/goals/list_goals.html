@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %} | Goals{% endblock %}
+{% block header_title %}Savings Goals{% endblock %}
+{% block header_subtitle %}Track your targets, daily savings pace, and contributions{% endblock %}
+
+{% block content %}
+{% include "partials/_messages.html" %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+    <div class="mm-subcard" style="padding:10px 16px;display:inline-flex;align-items:center;gap:10px;">
+        <span style="font-size:12px;color:#848885;">Active Goals</span>
+        <strong style="font-size:16px;">{{ goals.count }}</strong>
+    </div>
+    <div style="display:flex;gap:10px;">
+        <a href="{% url 'ai_assistant' %}" class="mm-btn mm-btn-ghost">Create Goal via AI</a>
+        <a href="{% url 'add_goal' %}" class="mm-btn mm-btn-sage">+ Add Goal</a>
+    </div>
+</div>
+
+{% if goals %}
+<div class="mm-grid-2">
+    {% for goal in goals %}
+    <div id="goal-{{ goal.id }}" class="mm-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+        <div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+                <div>
+                    <h3 style="font-size:18px;font-weight:700;margin:0 0 4px 0;">{{ goal.name }}</h3>
+                    <div style="font-size:12px;color:#848885;">{{ goal.start_date }} &rarr; {{ goal.end_date }}</div>
+                </div>
+                <span class="mm-pill-sage">{{ goal.calculate_progress.saved_percentage }}%</span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px;">
+                <span>Saved: <strong>{{ currency_symbol }}{{ goal.current_saved_amount }}</strong></span>
+                <span>Target: <strong>{{ currency_symbol }}{{ goal.amount_to_save }}</strong></span>
+            </div>
+
+            <div style="height:10px;background:#ecebe5;border-radius:999px;overflow:hidden;margin-bottom:10px;">
+                <div style="height:100%;width:{{ goal.calculate_progress.saved_percentage }}%;background:linear-gradient(90deg,#698777,#3d5b4c);border-radius:999px;"></div>
+            </div>
+
+            <div style="font-size:12.5px;color:#4f7261;font-weight:600;">
+                Daily Savings Required: {{ currency_symbol }}{{ goal.calculate_progress.daily_savings_required }}/day
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-top:12px;border-top:1px solid #f0efe8;flex-wrap:wrap;">
+            <form method="post" action="{% url 'add_amount' goal.id %}" style="display:flex;gap:8px;align-items:center;flex:1;">
+                {% csrf_token %}
+                <input type="number" step="0.01" min="0" name="additional_amount" class="mm-input" placeholder="Add amount..." style="padding:8px 12px;font-size:13px;" required />
+                <button type="submit" class="mm-btn mm-btn-sage" style="padding:8px 14px;font-size:12.5px;white-space:nowrap;">+ Add</button>
+            </form>
+            <form method="post" action="{% url 'delete_goal' goal.id %}">
+                {% csrf_token %}
+                <button type="submit" class="mm-btn mm-btn-danger-soft" style="padding:8px 12px;font-size:12.5px;">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="mm-card" style="text-align:center;padding:42px 20px;">
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;">No savings goals yet</h3>
+    <p style="font-size:13.5px;color:#848885;margin-bottom:18px;">Set a savings goal manually or ask the AI Assistant via voice or text.</p>
+    <a href="{% url 'add_goal' %}" class="mm-btn mm-btn-sage">+ Create First Goal</a>
+</div>
+{% endif %}
+{% endblock %}

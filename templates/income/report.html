@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %} | Reports{% endblock %}
+{% block header_title %}Financial Reports{% endblock %}
+{% block header_subtitle %}Generate custom date-range income & expense reports and export as PDF, CSV, or Excel{% endblock %}
+
+{% block content %}
+{% include 'partials/_messages.html' %}
+
+<div class="mm-card" style="margin-bottom:18px;">
+    <form method="post" action="{% url 'generate-report' %}">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;">
+            <div>
+                <label class="mm-label" for="start_date">Start Date</label>
+                <input type="date" id="start_date" name="start_date" class="mm-input" value="{{ start_date|default:default_start }}" required>
+            </div>
+            <div>
+                <label class="mm-label" for="end_date">End Date</label>
+                <input type="date" id="end_date" name="end_date" class="mm-input" value="{{ end_date|default:default_end }}" required>
+            </div>
+            <div>
+                <button type="submit" id="generate-report" class="mm-btn mm-btn-sage" style="height:43px;">Generate Report</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if report_generated %}
+<div class="mm-grid-4" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom:18px;">
+    <div class="mm-card">
+        <div class="mm-card-label">Total Income</div>
+        <div class="mm-kpi-value" style="color:#3b7c57;">{{ currency_symbol }}{{ total_income|floatformat:2 }}</div>
+    </div>
+    <div class="mm-card">
+        <div class="mm-card-label">Total Expenses</div>
+        <div class="mm-kpi-value" style="color:#c9544d;">{{ currency_symbol }}{{ total_expense|floatformat:2 }}</div>
+    </div>
+    <div class="mm-card-sage">
+        <div class="mm-card-label">Net Savings</div>
+        <div class="mm-kpi-value">{{ currency_symbol }}{% if savings < 0 %}0.00{% else %}{{ savings|floatformat:2 }}{% endif %}</div>
+        <div style="font-size:12px;margin-top:4px;opacity:0.9;">
+            {% if savings > 0 %}You saved money this period.
+            {% elif savings == 0 %}Income and expenses balanced.
+            {% else %}Expenses exceeded income by {{ currency_symbol }}{{ savings|floatformat:2|cut:"-" }}.
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="mm-card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+        <strong style="font-size:15px;">Export Report ({{ start_date }} to {{ end_date }})</strong>
+        <div style="font-size:12px;color:#848885;">Download formatted statements for your records</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'export_pdf' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="mm-btn mm-btn-sage">Export PDF</a>
+        <a href="{% url 'export_csv' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="mm-btn mm-btn-ghost">Export CSV</a>
+        <a href="{% url 'export_xlsx' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="mm-btn mm-btn-dark">Export XLSX</a>
+    </div>
+</div>
+
+<div class="mm-grid-2">
+    <div class="mm-card">
+        <h2 style="font-size:17px;font-weight:700;margin:0 0 12px 0;">Income Entries</h2>
+        {% if incomes %}
+        <div class="mm-table-wrap">
+            <table class="mm-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Source</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inc in incomes %}
+                    <tr>
+                        <td>{{ inc.date }}</td>
+                        <td><span class="mm-pill-pos">{{ inc.source }}</span></td>
+                        <td><strong>{{ currency_symbol }}{{ inc.amount|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px;color:#848885;">No income entries in this date range.</p>
+        {% endif %}
+    </div>
+
+    <div class="mm-card">
+        <h2 style="font-size:17px;font-weight:700;margin:0 0 12px 0;">Expense Entries</h2>
+        {% if expenses %}
+        <div class="mm-table-wrap">
+            <table class="mm-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exp in expenses %}
+                    <tr>
+                        <td>{{ exp.date }}</td>
+                        <td><span class="mm-pill-sage">{{ exp.category }}</span></td>
+                        <td><strong>{{ currency_symbol }}{{ exp.amount|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px;color:#848885;">No expenses in this date range.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock content %}

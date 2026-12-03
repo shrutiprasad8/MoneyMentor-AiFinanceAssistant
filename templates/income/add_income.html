@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %} | Add Income{% endblock %}
+{% block header_title %}Add Income{% endblock %}
+{% block header_subtitle %}Record a new income entry under your sources{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;">
+    <div style="margin-bottom:14px;">
+        <a href="{% url 'income' %}" class="mm-btn mm-btn-ghost" style="padding:7px 14px;font-size:12.5px;">&larr; Back to Income</a>
+    </div>
+
+    <div class="mm-card">
+        {% include 'partials/_messages.html' %}
+        <form action="{% url 'add-income' %}" method="post">
+            {% csrf_token %}
+            <div class="mm-grid-2" style="margin-bottom:16px;">
+                <div>
+                    <label class="mm-label">Amount ({{ currency_symbol }})</label>
+                    <input type="number" step="0.01" class="mm-input" name="amount" value="{{ values.amount }}" placeholder="e.g. 50000" required />
+                </div>
+                <div>
+                    <label class="mm-label">Date of Income</label>
+                    <input type="date" class="mm-input" name="income_date" value="{{ values.income_date|default:today_str }}" />
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label class="mm-label">Description</label>
+                <input type="text" class="mm-input" name="description" value="{{ values.description }}" placeholder="e.g. Monthly salary, Freelance project..." required />
+            </div>
+
+            <div style="margin-bottom:22px;">
+                <label class="mm-label">Source</label>
+                <select class="mm-select" name="source">
+                    {% for source in sources %}
+                    <option value="{{ source.name }}">{{ source.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="mm-btn mm-btn-sage">Save Income</button>
+                <a href="{% url 'income' %}" class="mm-btn mm-btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

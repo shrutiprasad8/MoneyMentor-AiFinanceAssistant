@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %} | Account{% endblock %}
+{% block header_title %}Account & Sources{% endblock %}
+{% block header_subtitle %}Manage your profile details and custom income sources{% endblock %}
+
+{% block content %}
+{% include "partials/_messages.html" %}
+
+<div class="mm-grid-2" style="align-items:start;">
+    <div class="mm-card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+            <div class="mm-avatar-sm" style="width:52px;height:52px;font-size:20px;margin-top:0;">
+                {{ request.user.username|slice:":1"|upper }}
+            </div>
+            <div>
+                <h2 style="font-size:18px;font-weight:700;margin:0;">{{ request.user.username|capfirst }}</h2>
+                <div style="font-size:12.5px;color:#848885;">{{ request.user.email|default:"No email set" }}</div>
+            </div>
+        </div>
+
+        <form action="" method="post">
+            {% csrf_token %}
+            {% for fm in form %}
+            <div style="margin-bottom:14px;">
+                <label class="mm-label" for="{{ fm.id_for_label }}">{{ fm.label }}</label>
+                <input type="{{ fm.field.widget.input_type|default:'text' }}"
+                       name="{{ fm.html_name }}"
+                       id="{{ fm.id_for_label }}"
+                       value="{{ fm.value|default:'' }}"
+                       class="mm-input" />
+                {% if fm.errors %}
+                <div style="color:#c9544d;font-size:12px;margin-top:4px;">{{ fm.errors|striptags }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="mm-btn mm-btn-sage" style="margin-top:4px;">Update Profile</button>
+        </form>
+    </div>
+
+    <div class="mm-card">
+        <h2 style="font-size:18px;font-weight:700;margin:0 0 6px 0;">Income Sources</h2>
+        <p style="font-size:12.5px;color:#848885;margin:0 0 16px 0;">Add or remove sources used when recording income.</p>
+
+        <form action="{% url 'addSource' %}" method="POST" style="display:flex;gap:10px;margin-bottom:18px;">
+            {% csrf_token %}
+            <input type="text" class="mm-input" placeholder="e.g. Salary, Freelancing, Dividend" name="Source" required>
+            <button type="submit" class="mm-btn mm-btn-sage" style="white-space:nowrap;">+ Add</button>
+        </form>
+
+        {% if sources %}
+        <div style="display:flex;flex-direction:column;gap:8px;">
+            {% for source in sources %}
+            <div class="mm-subcard" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+                <strong style="font-size:13.5px;">{{ source }}</strong>
+                <a href="{% url 'deleteSource' source.id %}" class="mm-btn mm-btn-danger-soft" style="padding:5px 11px;font-size:12px;">Delete</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="font-size:13px;color:#848885;">No custom income sources yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}
