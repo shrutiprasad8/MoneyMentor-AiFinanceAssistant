@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} | Dashboard{% endblock %}
+
+{% block content %}
+{% include 'partials/_messages.html' %}
+
+<!-- Row 1: 4 KPI Cards (matching reference picture) -->
+<div class="mm-grid-4" style="margin-bottom:18px;">
+    <!-- Card 1: Spent this month + vertical bars -->
+    <div class="mm-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+            <div class="mm-card-label">Spent this month</div>
+            <div class="mm-kpi-value">{{ currency_symbol }}{{ month_spent|floatformat:2 }}</div>
+            <div style="margin-top:6px;">
+                {% if spent_delta <= 0 %}
+                <span class="mm-pill-pos">{{ spent_delta }}% vs last mo</span>
+                {% else %}
+                <span class="mm-pill-neg">+{{ spent_delta }}% vs last mo</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="mm-mini-bars" title="Last 6 days spending">
+            {% for bar in mini_bars %}
+            <div class="mm-mini-bar-wrap" title="{{ bar.label }}: {{ currency_symbol }}{{ bar.amount }}">
+                <div class="mm-mini-bar-fill" style="height:{{ bar.height }}%;{% if not bar.active %}opacity:0.28;{% endif %}"></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Card 2: Total Transactions + soft circle & sparkline -->
+    <div class="mm-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+            <div class="mm-soft-circle-sage">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+            </div>
+            <div>
+                <div class="mm-card-label">Entries logged</div>
+                <div class="mm-kpi-value">{{ expenses_count|add:income_count }}</div>
+            </div>
+        </div>
+        <svg width="62" height="32" viewBox="0 0 64 32" fill="none">
+            <path d="M2 28 C14 26, 20 18, 30 19 C40 20, 46 6, 62 4" stroke="#6f7a73" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+    </div>
+
+    <!-- Card 3: Earnings / Monthly Income + warm circle -->
+    <div class="mm-card" style="display:flex;align-items:center;gap:14px;">
+        <div class="mm-soft-circle-warm">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+        </div>
+        <div>
+            <div class="mm-card-label">Monthly Income</div>
+            <div class="mm-kpi-value">{{ currency_symbol }}{{ month_income|floatformat:2 }}</div>
+            <div style="margin-top:6px;">
+                {% if income_delta >= 0 %}
+                <span class="mm-pill-pos">+{{ income_delta }}%</span>
+                {% else %}
+                <span class="mm-pill-neg">{{ income_delta }}%</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: Featured Sage Gradient Card (Activity / Net Balance) -->
+    <div class="mm-card-sage" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+            <div class="mm-card-label">Net Cashflow (Month)</div>
+            <div class="mm-kpi-value">{{ currency_symbol }}{{ month_net|floatformat:2 }}</div>
+        </div>
+        <svg width="78" height="38" viewBox="0 0 80 40" fill="none">
+            <path d="M2 34 C12 2, 22 4, 30 22 C38 38, 48 34, 58 18 C66 6, 72 10, 78 14" stroke="rgba(255,255,255,0.9)" stroke-width="2.8" stroke-linecap="round" />
+        </svg>
+    </div>
+</div>
+
+<!-- Row 2: Balance Area Chart | Gauge Ratio Card | User Summary Card -->
+<div class="mm-grid-mid" style="margin-bottom:18px;">
+    <!-- Balance & Cashflow Card -->
+    <div class="mm-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <h2 style="font-size:18px;font-weight:700;margin:0;">Balance</h2>
+                <span class="mm-pill-sage">
+                    <span style="width:7px;height:7px;border-radius:50%;background:#3b7c57;display:inline-block;"></span>
+                    {% if net_balance >= 0 %}On track{% else %}Review spend{% endif %}
+                </span>
+            </div>
+            <a href="{% url 'report' %}" class="mm-pill-neutral" style="font-weight:600;">Monthly Report &rsaquo;</a>
+        </div>
+
+        <div class="mm-grid-2" style="margin-bottom:14px;">
+            <div class="mm-subcard">
+                <div style="font-size:12px;color:#848885;margin-bottom:4px;">Saves</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-size:21px;font-weight:700;">{{ savings_rate|floatformat:1 }}%</span>
+                    <span class="mm-pill-pos">Monthly rate</span>
+                </div>
+            </div>
+            <div class="mm-subcard">
+                <div style="font-size:12px;color:#848885;margin-bottom:4px;">Net Balance</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-size:21px;font-weight:700;">{{ currency_symbol }}{{ net_balance|floatformat:2 }}</span>
+                    {% if net_balance >= 0 %}
+                    <span class="mm-pill-pos">Positive</span>
+                    {% else %}
+                    <span class="mm-pill-neg">Deficit</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div style="height:150px;position:relative;">
+            <canvas id="mmBalanceChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Center Gauge Card: Earnings / Total Expense -->
+    <div class="mm-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+            <h2 style="font-size:18px;font-weight:700;margin:0 0 6px 0;">Earnings</h2>
+            <div style="font-size:12.5px;color:#848885;">Total Expense vs Total Income</div>
+            <div style="font-size:25px;font-weight:700;color:#4f7261;margin:6px 0 4px;">
+                {{ currency_symbol }}{{ total_expenses|floatformat:2 }}
+            </div>
+            <div style="font-size:12px;color:#848885;">
+                Total Income: <strong style="color:#141517;">{{ currency_symbol }}{{ total_income|floatformat:2 }}</strong>
+            </div>
+        </div>
+
+        <div style="position:relative;height:145px;display:flex;align-items:flex-end;justify-content:center;margin-top:8px;">
+            <canvas id="mmGaugeChart"></canvas>
+            <div style="position:absolute;bottom:14px;text-align:center;">
+                <div style="font-size:24px;font-weight:700;color:#141517;">{{ expense_ratio|floatformat:0 }}%</div>
+                <div style="font-size:11px;color:#848885;">Spent of income</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Profile / Summary Card -->
+    <div class="mm-card" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;">
+        <div style="margin-top:6px;">
+            <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#e9ede8,#d5dfd9);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#3d5b4c;border:3px solid #f7f6f1;">
+                {{ request.user.username|slice:":1"|upper }}
+            </div>
+            <div style="font-size:17px;font-weight:700;color:#141517;">
+                {% if request.user.first_name %}{{ request.user.first_name }} {{ request.user.last_name }}{% else %}{{ request.user.username|capfirst }}{% endif %}
+            </div>
+            <div style="font-size:12.5px;color:#848885;margin-top:2px;">{{ request.user.email|default:"Personal Account" }}</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;padding-top:16px;border-top:1px solid #f0efe8;margin-top:14px;">
+            <div>
+                <div style="font-size:11.5px;color:#848885;">Expenses</div>
+                <div style="font-size:19px;font-weight:700;">{{ expenses_count }}</div>
+            </div>
+            <div>
+                <div style="font-size:11.5px;color:#848885;">Income</div>
+                <div style="font-size:19px;font-weight:700;">{{ income_count }}</div>
+            </div>
+            <div>
+                <div style="font-size:11.5px;color:#848885;">Goals</div>
+                <div style="font-size:19px;font-weight:700;">{{ goals_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 3: Quick AI & Wallet Card | Recent Activity | Daily Limit & Goal Guard -->
+<div class="mm-grid-bot">
+    <!-- Bottom Left: AI Assistant & Quick Entry Card (matching Credit Card stack layout) -->
+    <div class="mm-card" style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:220px;">
+            <h2 style="font-size:18px;font-weight:700;margin:0 0 8px 0;">AI Voice & Smart Wallet</h2>
+            <p style="font-size:12.5px;color:#7a7f7c;line-height:1.55;margin:0 0 16px 0;">
+                Speak or type any expense, income, or savings goal — MoneyMentor AI automatically categorizes and logs every detail, or suggests ways to save more.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="{% url 'ai_assistant' %}" class="mm-btn mm-btn-sage">Ask AI Assistant +</a>
+                <a href="{% url 'add-expenses' %}" class="mm-btn mm-btn-ghost">Add Expense</a>
+            </div>
+        </div>
+
+        <div class="mm-wallet-stack" aria-hidden="true">
+            <div class="mm-bank-card c1">
+                <div style="display:flex;justify-content:space-between;"><span>Savings</span><span>MM</span></div>
+                <div style="font-weight:600;letter-spacing:1px;">{{ savings_rate|floatformat:0 }}% RATE</div>
+            </div>
+            <div class="mm-bank-card c2">
+                <div style="display:flex;justify-content:space-between;"><span>Budget</span><span>AI</span></div>
+                <div style="font-weight:600;letter-spacing:1px;">{{ currency_symbol }}{{ daily_limit }} / DAY</div>
+            </div>
+            <div class="mm-bank-card c3">
+                <div style="display:flex;justify-content:space-between;"><span>MoneyMentor</span><span>••••</span></div>
+                <div>
+                    <div style="font-size:10px;opacity:0.7;">NET BALANCE</div>
+                    <div style="font-weight:700;font-size:13px;">{{ currency_symbol }}{{ net_balance|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Center: Recent Transfers / Activity -->
+    <div class="mm-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="font-size:18px;font-weight:700;margin:0;">Your Activity</h2>
+            <a href="{% url 'expenses' %}" style="font-size:12px;font-weight:600;color:#4f7261;">View all</a>
+        </div>
+
+        {% if recent_transactions %}
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            {% for tx in recent_transactions %}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;{% if not forloop.last %}border-bottom:1px solid #f2f1eb;{% endif %}">
+                <div style="min-width:0;">
+                    <div style="font-size:13.5px;font-weight:600;color:#141517;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        {{ tx.title }}
+                    </div>
+                    <div style="font-size:11.5px;color:#848885;">{{ tx.subtitle }}</div>
+                </div>
+                {% if tx.type == 'income' %}
+                <span class="mm-pill-pos">+{{ currency_symbol }}{{ tx.amount|floatformat:2 }}</span>
+                {% else %}
+                <span class="mm-pill-neg">-{{ currency_symbol }}{{ tx.amount|floatformat:2 }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="font-size:13px;color:#848885;padding:18px 0;">
+            No transactions yet. Use <a href="{% url 'ai_assistant' %}" style="font-weight:600;">AI Assistant</a> or <a href="{% url 'add-expenses' %}" style="font-weight:600;">Add Expense</a> to get started.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Bottom Right: Daily Limit / Goal Guard ("Keep you safe!" card) -->
+    <div class="mm-card" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;">
+        <div style="margin-top:4px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:var(--mm-sage-tint);color:var(--mm-sage);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M9 12l2 2 4-4" />
+                </svg>
+            </div>
+            <h2 style="font-size:17px;font-weight:700;margin:0 0 4px 0;">Keep you safe!</h2>
+            <p style="font-size:12px;color:#848885;margin:0;">
+                Today: <strong>{{ currency_symbol }}{{ today_spent|floatformat:0 }}</strong> / {{ currency_symbol }}{{ daily_limit }} daily limit
+            </p>
+            {% if primary_goal %}
+            <p style="font-size:12px;color:#4f7261;margin:6px 0 0 0;font-weight:600;">
+                Goal "{{ primary_goal.name }}": {{ primary_goal_progress.saved_percentage }}%
+            </p>
+            {% endif %}
+        </div>
+
+        <a href="{% url 'preferences' %}" class="mm-btn mm-btn-sage" style="width:100%;margin-top:14px;">Update Your Limit</a>
+    </div>
+</div>
+{% endblock content %}
+
+{% block js %}
+(function () {
+    const labels = {{ chart_labels_json|safe }};
+    const incomeData = {{ chart_income_json|safe }};
+    const expenseData = {{ chart_expenses_json|safe }};
+
+    const ctxBal = document.getElementById('mmBalanceChart');
+    if (ctxBal) {
+        new Chart(ctxBal.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: incomeData,
+                        borderColor: '#4f7261',
+                        backgroundColor: 'rgba(79, 114, 97, 0.10)',
+                        borderWidth: 2.2,
+                        pointRadius: 2.5,
+                        pointBackgroundColor: '#4f7261',
+                        lineTension: 0.42
+                    },
+                    {
+                        label: 'Expenses',
+                        data: expenseData,
+                        borderColor: '#b9bdb9',
+                        backgroundColor: 'rgba(185, 189, 185, 0.08)',
+                        borderWidth: 2,
+                        pointRadius: 2,
+                        pointBackgroundColor: '#8d918e',
+                        lineTension: 0.42
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: { boxWidth: 10, fontSize: 11 }
+                },
+                scales: {
+                    xAxes: [{ gridLines: { display: false }, ticks: { fontSize: 11, fontColor: '#848885' } }],
+                    yAxes: [{ gridLines: { color: '#f1f0ea', drawBorder: false }, ticks: { fontSize: 11, fontColor: '#848885', maxTicksLimit: 4 } }]
+                }
+            }
+        });
+    }
+
+    const ratio = {{ expense_ratio|default:0 }};
+    const ctxGauge = document.getElementById('mmGaugeChart');
+    if (ctxGauge) {
+        new Chart(ctxGauge.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Spent', 'Remaining'],
+                datasets: [{
+                    data: [ratio, Math.max(0, 100 - ratio)],
+                    backgroundColor: ['#5d7c6c', '#e6ece8'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                rotation: 1 * Math.PI,
+                circumference: 1 * Math.PI,
+                cutoutPercentage: 76,
+                legend: { display: false },
+                tooltips: { enabled: true }
+            }
+        });
+    }
+})();
+{% endblock js %}

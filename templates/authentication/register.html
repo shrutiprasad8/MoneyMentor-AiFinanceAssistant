@@ -1,0 +1,61 @@
+{% extends 'base_auth.html' %}
+{% load static %}
+
+{% block title %} | Register{% endblock %}
+
+{% block content %}
+<div class="mm-card" style="padding:32px 30px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+            <g stroke="#3e5b4c" stroke-width="2.6" stroke-linecap="round">
+                <line x1="20" y1="4" x2="20" y2="11" />
+                <line x1="20" y1="29" x2="20" y2="36" />
+                <line x1="4" y1="20" x2="11" y2="20" />
+                <line x1="29" y1="20" x2="36" y2="20" />
+                <line x1="8.7" y1="8.7" x2="13.6" y2="13.6" />
+                <line x1="26.4" y1="26.4" x2="31.3" y2="31.3" />
+                <line x1="31.3" y1="8.7" x2="26.4" y2="13.6" />
+                <line x1="13.6" y1="26.4" x2="8.7" y2="31.3" />
+            </g>
+        </svg>
+        <div>
+            <h1 style="font-size:22px;font-weight:700;margin:0;">Create Account</h1>
+            <div style="font-size:12.5px;color:#848885;">Start tracking expenses & AI insights</div>
+        </div>
+    </div>
+
+    <form action="{% url 'register' %}" method="POST">
+        {% csrf_token %}
+        {% include 'partials/_messages.html' %}
+
+        <div style="margin-bottom:14px;">
+            <label class="mm-label">Username</label>
+            <input type="text" name="username" placeholder="Choose a username" id="usernameField" value="{{ fieldValues.username }}" class="mm-input" required />
+            <div class="invalid_feedback invalid-feedback" style="display:none;color:#c9544d;font-size:12px;margin-top:4px;"></div>
+            <p class="usernameSuccessOutput" style="display:none;color:#3b7c57;font-size:12px;margin:4px 0 0;"></p>
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label class="mm-label">Email</label>
+            <input type="email" name="email" placeholder="you@example.com" class="mm-input" id="emailField" value="{{ fieldValues.email }}" required />
+            <div class="emailFeedBackArea invalid-feedback" style="display:none;color:#c9544d;font-size:12px;margin-top:4px;"></div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label class="mm-label">Password</label>
+                <small class="showPasswordToggle" style="cursor:pointer;font-weight:600;color:#4f7261;">SHOW</small>
+            </div>
+            <input type="password" name="password" placeholder="At least 6 characters" class="mm-input" id="passwordField" required />
+        </div>
+
+        <button type="submit" class="mm-btn mm-btn-sage submit-btn" style="width:100%;padding:12px;">Create Account</button>
+    </form>
+
+    <div style="text-align:center;margin-top:18px;font-size:13px;color:#848885;">
+        Already have an account? <a href="{% url 'login' %}" style="font-weight:700;color:#3d5b4c;">Sign In</a>
+    </div>
+</div>
+
+<script src="{% static 'js/register.js' %}"></script>
+{% endblock content %}
